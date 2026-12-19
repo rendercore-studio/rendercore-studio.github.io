@@ -1,0 +1,19 @@
+import {balanceRounds} from './seasonal.mjs';
+export function createEnder(T,scene,block,mat,players,theme,duration,winners){
+const stone=mat(0xd9d6a0),obs=mat(0x211c30),black=mat(0x17151e),purple=mat(0xe35cff),iron=mat(0x777777),white=mat(0xffffff),red=mat(0xc92532);
+scene.background=new T.Color(0x100d20);scene.fog=null;
+for(let x=-18;x<=18;x+=3)for(let z=-18;z<=18;z+=3)if(Math.hypot(x,z)<19+2*Math.sin(x+z))block(x,-1,z,stone,scene,3,2,3);
+const towers=[];for(let i=0;i<10;i++){const a=i*Math.PI/5,x=14*Math.cos(a),z=14*Math.sin(a),h=5+(i*7%9);block(x,h/2,z,obs,scene,2.5,h,2.5);const c=new T.Group();scene.add(c);c.position.set(x,h+1,z);const mesh=new T.Mesh(new T.OctahedronGeometry(.85),purple);c.add(mesh);towers.push(c);if(i%4===0)for(let j=-1;j<=1;j++)for(const side of [-1,1]){block(x+j,h+1,z+side*1.2,iron,scene,.09,2,.09);block(x+side*1.2,h+1,z+j,iron,scene,.09,2,.09)}}
+block(0,.15,0,obs,scene,5,.3,5);block(0,1,0,obs,scene,1,2,1);
+const dragon=new T.Group();scene.add(dragon);block(0,0,0,black,dragon,2,1.5,4);block(0,.2,2.5,black,dragon,1,1,2);block(0,.2,4,black,dragon,1.6,1.2,1.7);block(0,-.15,5,black,dragon,1.4,.55,1.3);for(const x of [-.55,.55])block(x,.35,4.87,purple,dragon,.35,.18,.08);
+const wings=[];for(const side of [-1,1]){const w=new T.Group();dragon.add(w);w.position.x=side;block(side*2.7,0,0,black,w,5.4,.15,3.6);block(side*2.7,.12,1.6,obs,w,5.4,.2,.25);wings.push(w);for(const z of [-1,1])block(side*.8,-1,z,black,dragon,.5,1.3,.65)}
+const tail=[];for(let i=0;i<7;i++)tail.push(block(0,0,-2.5-i*.8,black,dragon,1-i*.1,.8-i*.07,1));
+if(theme==='christmas'){block(0,.95,4,white,dragon,1.8,.25,1.6);block(0,1.4,4,red,dragon,1.2,.7,1.2);block(.4,1.9,4,white,dragon,.4,.4,.4)}
+const plan=balanceRounds(players.length,winners),focus=new T.Vector3(0,0,0),events=new Map();const causes=[' was launched into the void!',' was knocked into an obsidian pillar!',' was caught in an End crystal explosion!',' was engulfed by dragon breath!'];
+const attacks=plan.rounds.map(()=>Math.floor(Math.random()*4));const breath=block(0,.2,0,purple,scene,2,.3,2);breath.visible=false;const egg=block(0,2.2,0,black,scene,.8,1,.8);egg.visible=false;
+function animate(t){const q=Math.min(1,t/duration),k=Math.min(plan.rounds.length,Math.floor(q*plan.rounds.length)),round=plan.rounds[k],u=q*plan.rounds.length-k,active=round?.active||plan.survivors,perch=Math.max(0,1-Math.abs(Math.sin(t*.65))*3);
+dragon.position.set(Math.sin(t*.8)*11*(1-perch),3+7*(1-perch),Math.sin(t*1.13)*10*(1-perch));dragon.rotation.y=Math.atan2(Math.cos(t*.8),Math.cos(t*1.13));wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(t*8)*.45*(1-perch));tail.forEach((m,i)=>m.position.x=Math.sin(t*4-i*.5)*i*.13);dragon.visible=q<1;egg.visible=q===1;
+towers.forEach((c,i)=>{c.rotation.y=t*2;c.visible=q<(i+1)/11});breath.visible=!!round&&attacks[k]===3&&u>.55; if(breath.visible){const a=round.loser*2.399;breath.position.set(Math.cos(a)*8,.2,Math.sin(a)*8);breath.scale.set(4,.3,4)}
+players.forEach((p,i)=>{const j=active.indexOf(i),lost=j<0,fall=round?.loser===i?Math.max(0,(u-.55)/.45):0;const a=i*2.399+t*.22;let x=Math.cos(a)*8,z=Math.sin(a)*8,y=0;if(fall){const cause=attacks[k];x+=Math.cos(a)*fall*(cause===0?24:6);z+=Math.sin(a)*fall*(cause===0?24:6);y=Math.sin(fall*Math.PI)*(cause===3?1:9)-Math.max(0,fall-.8)*20;p.g.rotation.z=fall*3;events.set(p,causes[cause])}else p.g.rotation.z=0;p.g.visible=!lost&&fall<.98;p.g.position.set(x,y,z);p.g.rotation.y=Math.atan2(-x,-z);p.character.parts.rightArm.rotation.x=-1.4+Math.sin(t*9+i)*.6;p.score=lost?plan.rounds.findIndex(r=>r.loser===i)+1:100+active.length-j;if(lost&&!events.has(p))events.set(p,causes[attacks[plan.rounds.findIndex(r=>r.loser===i)]])});if(q===1)plan.survivors.forEach((id,i)=>{players[id].g.position.set((i-(winners-1)/2)*2,0,3);players[id].score=1000+winners-i})}
+return {animate,focus,radius:19,events};
+}
