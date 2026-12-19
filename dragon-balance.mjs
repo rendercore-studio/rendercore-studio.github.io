@@ -16,7 +16,7 @@ export function createDragon(T,scene,block,mat,players,theme,duration,winners){
  if(theme==='christmas'){block(0,.75,0,white,head,1.45,.22,1.2);block(0,1.12,0,body,head,1,.6,.9);block(.3,1.52,0,white,head,.35,.35,.35)}
  const tail=new T.Group();scene.add(tail);block(0,0,0,gold,tail,.5,.5,1.1);
  const poles=players.map(()=>block(0,1.8,0,pole,scene,.1,2,.1));
- let focus=new T.Vector3(),radius=10;
+ const reasons=plan.rounds.map(()=>Math.floor(Math.random()*3)),events=new Map();let focus=new T.Vector3(),radius=10;
  function animate(t){
  const progress=Math.min(1,t/duration),k=Math.min(plan.rounds.length,Math.floor(progress*plan.rounds.length)),round=plan.rounds[k],u=progress*plan.rounds.length-k;
  let active=order.filter(i=>(round?.active||plan.survivors).includes(i));if(!round)active=plan.survivors.slice();
@@ -24,8 +24,8 @@ export function createDragon(T,scene,block,mat,players,theme,duration,winners){
  const ahead=pos(front+1,t),h=locations[0];head.position.copy(h);head.lookAt(ahead);head.translateZ(.45);
  tail.position.copy(locations.at(-1));tail.lookAt(pos(front-active.length*spacing,t));tail.translateZ(.8);
  segments.forEach((g,j)=>{g.visible=j<active.length-1;if(!g.visible)return;const a=locations[j],b=locations[j+1];g.position.copy(a).lerp(b,.5);g.lookAt(a);g.scale.z=Math.max(.01,a.distanceTo(b)+.12-(j===active.length-2?shrink*.12:0));g.scale.x=j===active.length-2?1-shrink*.65:1;g.scale.y=g.scale.x});
- players.forEach((p,i)=>{const j=active.indexOf(i),fall=round?.loser===i?Math.max(0,(u-.72)/.28):0;p.g.visible=j>=0&&fall<.99;poles[i].visible=p.g.visible;p.score=j<0?plan.rounds.findIndex(r=>r.loser===i)+1:100+active.length-j;if(j<0)return;const a=locations[j],b=pos(front-j*spacing+1,t);p.g.position.set(a.x,0,a.z);p.g.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),fall*1.4);p.character.parts.rightArm.rotation.x=-2.5;p.character.parts.leftArm.rotation.x=-2.5;poles[i].position.set(a.x,(a.y+1.2)/2,a.z);poles[i].scale.y=a.y-1.2;poles[i].rotation.z=fall*1.4;});
+ players.forEach((p,i)=>{const j=active.indexOf(i),fall=round?.loser===i?Math.max(0,(u-.72)/.28):0;p.g.visible=j>=0&&fall<.99;poles[i].visible=p.g.visible;p.score=j<0?plan.rounds.findIndex(r=>r.loser===i)+1:100+active.length-j;if(j<0)return;const a=locations[j],b=pos(front-j*spacing+1,t);const reason=reasons[k];p.g.position.set(a.x+fall*1.1,reason===0?Math.sin(fall*Math.PI)*.35:0,a.z+fall*.8);if(fall>0)events.set(p,[' tripped on the village road!',' grew tired and let go!',' lost their grip on the pole!'][reason]);p.g.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),fall*1.4);p.character.parts.rightArm.rotation.x=-2.5+fall*2.3;p.character.parts.leftArm.rotation.x=-2.5+fall*2.3;if(Array.isArray(p.legs))p.legs.forEach((leg,l)=>{leg.rotation.x=Math.sin(t*9+l*Math.PI)*.45*(1-fall)});poles[i].position.set(a.x,(a.y+1.2)/2,a.z);poles[i].scale.y=a.y-1.2;poles[i].rotation.z=fall*1.4;});
  focus.copy(h).lerp(locations.at(-1),.5);radius=Math.max(5,active.length*spacing*.55);
  }
- return {animate,get radius(){return radius},focus};
+ return {animate,get radius(){return radius},focus,events};
 }
