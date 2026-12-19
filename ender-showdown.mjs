@@ -23,7 +23,7 @@ water.visible=pearl.visible=flash.visible=false;egg.visible=q===1;dragon.visible
 const rescue=advanced&&round&&u<.36&&k%2===0, target=round?spot(rescue?rescues[k].id:round.loser):new T.Vector3(),v=rescue?u/.36:clamp((u-(advanced&&k%2===0?.36:0))/(advanced&&k%2===0?.64:1));
 const a=Math.atan2(target.z,target.x),dx=Math.cos(a),dz=Math.sin(a),approach=clamp(v/.35),depart=clamp((v-.35)/.65);
 const head=new T.Vector3(target.x-dx*12*(1-approach)+dx*12*depart,1.3+10*(1-approach)+9*depart,target.z-dz*12*(1-approach)+dz*12*depart);
-dragon.position.set(head.x-dx*5,head.y,head.z-dz*5);dragon.rotation.y=Math.atan2(dx,dz);dragon.rotation.x=.35*(1-approach)-.25*depart;
+const pitch=approach<1?Math.atan2(10,12)*Math.sin(approach*Math.PI/2):-.55*Math.sin(depart*Math.PI);dragon.rotation.set(pitch,Math.atan2(dx,dz),.12*Math.sin(t*2)*(1-Math.sin(approach*Math.PI/2)));const snout=new T.Vector3(0,0,5).applyEuler(dragon.rotation);dragon.position.copy(head).sub(snout);
 wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(t*8)*.45);tail.forEach((m,i)=>m.position.x=Math.sin(t*4-i*.5)*i*.13);
 towers.forEach((c,i)=>{c.rotation.y=t*2;c.visible=q<(i+1)/11});
 players.forEach((p,i)=>{const j=active.indexOf(i),lost=j<0,b=spot(i);let x=b.x,z=b.z,y=0,hide=lost;p.g.rotation.z=0;
@@ -35,7 +35,7 @@ else{const travel=clamp(f/.65);x=mix(b.x,tower.x,travel);z=mix(b.z,tower.z,trave
 p.g.rotation.z=f*2;hide=f>.985;events.set(p,causes[cause]);}
 }else p.g.rotation.x=0;
 p.g.visible=!hide;p.g.position.set(x,y,z);p.g.rotation.y=Math.atan2(-x,-z);p.character.parts.rightArm.rotation.x=-1.4+Math.sin(t*9+i)*.6;p.score=lost?plan.rounds.findIndex(r=>r.loser===i)+1:100+active.length-j;if(lost&&!events.has(p))events.set(p,causes[attacks[plan.rounds.findIndex(r=>r.loser===i)]])});
-focus.copy(target).multiplyScalar(.35);if(q===1){focus.set(0,0,0);plan.survivors.forEach((id,i)=>{players[id].g.position.set((i-(winners-1)/2)*2,0,3);players[id].score=1000+winners-i})}
+focus.set(0,0,0);if(q===1){focus.set(0,0,0);plan.survivors.forEach((id,i)=>{players[id].g.position.set((i-(winners-1)/2)*2,0,3);players[id].score=1000+winners-i})}
 }
 return {animate,focus,radius:23,events};
 }
