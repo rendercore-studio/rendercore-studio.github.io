@@ -5,7 +5,7 @@ import {gameDuration} from './game-duration.mjs';
 import {playerColor} from './player-colors.mjs';
 import {victoryPose} from './celebrations.mjs';
 import {resolveTheme,labels} from './seasonal.mjs';
-import {createDragon} from './dragon-balance.mjs';
+import {createDragon} from './dragon-balance.mjs?v=3';
 const season=resolveTheme(new URLSearchParams(location.search).get('season')||'auto');
 const game=new URLSearchParams(location.search).get('game')||'cave-rush';
 const titles={'cave-rush':'Cave Rush','chicken-derby':'Chicken Derby','mystery-vault':'Mystery Vault','musical-beds':'Musical Beds','last-block-standing':'Skeleton Siege','dragon-balance':'Lunar Dragon Dance'};
