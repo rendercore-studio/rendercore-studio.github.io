@@ -33,15 +33,15 @@ export function createSkinModel(THREE,texture,model='classic'){
 export function animateSkin(character,t,action='idle'){
  const p=character.parts;
  for(const part of Object.values(p))part.rotation.set(0,0,0);
- const swing=Math.sin(t*9);
+ const swing=Math.sin(t*(action==='run'?10:action==='walk'?6:7));
  if(action==='walk'||action==='run'){
- const a=action==='run'?1:.55;
+ const a=action==='run'?.85:.42;
  p.rightArm.rotation.x=swing*a;p.leftArm.rotation.x=-swing*a;
  p.rightLeg.rotation.x=-swing*a;p.leftLeg.rotation.x=swing*a;
  }else if(action==='mine'){
  p.rightArm.rotation.x=-1.2+Math.sin(t*12)*.8;
  }else if(action==='dance'){
- p.rightArm.rotation.z=.9+swing*.5;p.leftArm.rotation.z=-.9-swing*.5;
+ p.rightArm.rotation.z=.65+swing*.35;p.leftArm.rotation.z=-.65-swing*.35;p.rightArm.rotation.x=-1.8+.4*Math.cos(t*7);p.leftArm.rotation.x=-1.8-.4*Math.cos(t*7);p.head.rotation.y=.15*Math.sin(t*3);
  p.rightLeg.rotation.x=swing*.4;p.leftLeg.rotation.x=-swing*.4;
  }
 }
