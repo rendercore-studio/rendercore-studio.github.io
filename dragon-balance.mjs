@@ -20,10 +20,10 @@ export function createDragon(T,scene,block,mat,players,theme,duration,winners){
  function animate(t){
  const progress=Math.min(1,t/duration),k=Math.min(plan.rounds.length,Math.floor(progress*plan.rounds.length)),round=plan.rounds[k],u=progress*plan.rounds.length-k;
  let active=order.filter(i=>(round?.active||plan.survivors).includes(i));if(!round)active=plan.survivors.slice();
- const front=n*spacing+progress*(length-n*spacing-2),locations=active.map((_,j)=>pos(front-j*spacing,t));
+ const shrink=round?Math.max(0,Math.min(1,(u-.72)/.28)):0;const front=n*spacing+progress*(length-n*spacing-2),locations=active.map((_,j)=>pos(front-j*spacing+(j===active.length-1?shrink*spacing:0),t));
  const ahead=pos(front+1,t),h=locations[0];head.position.copy(h);head.lookAt(ahead);head.translateZ(.45);
  tail.position.copy(locations.at(-1));tail.lookAt(pos(front-active.length*spacing,t));tail.translateZ(.8);
- segments.forEach((g,j)=>{g.visible=j<active.length-1;if(!g.visible)return;const a=locations[j],b=locations[j+1];g.position.copy(a).lerp(b,.5);g.lookAt(a);g.scale.z=a.distanceTo(b)+.12});
+ segments.forEach((g,j)=>{g.visible=j<active.length-1;if(!g.visible)return;const a=locations[j],b=locations[j+1];g.position.copy(a).lerp(b,.5);g.lookAt(a);g.scale.z=Math.max(.01,a.distanceTo(b)+.12-(j===active.length-2?shrink*.12:0));g.scale.x=j===active.length-2?1-shrink*.65:1;g.scale.y=g.scale.x});
  players.forEach((p,i)=>{const j=active.indexOf(i),fall=round?.loser===i?Math.max(0,(u-.72)/.28):0;p.g.visible=j>=0&&fall<.99;poles[i].visible=p.g.visible;p.score=j<0?plan.rounds.findIndex(r=>r.loser===i)+1:100+active.length-j;if(j<0)return;const a=locations[j],b=pos(front-j*spacing+1,t);p.g.position.set(a.x,0,a.z);p.g.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),fall*1.4);p.character.parts.rightArm.rotation.x=-2.5;p.character.parts.leftArm.rotation.x=-2.5;poles[i].position.set(a.x,(a.y+1.2)/2,a.z);poles[i].scale.y=a.y-1.2;poles[i].rotation.z=fall*1.4;});
  focus.copy(h).lerp(locations.at(-1),.5);radius=Math.max(5,active.length*spacing*.55);
  }
